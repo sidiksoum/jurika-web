@@ -1,0 +1,145 @@
+@import 'tailwindcss';
+
+@theme {
+    --color-brand-navy: #03144d;
+    --color-brand-gold: #eda900;
+    --color-brand-blue: #376ae5;
+    --color-brand-teal: #20b5a4;
+    --color-brand-purple: #8757f3;
+    --color-brand-mist: #e4e8f0;
+
+    --color-blue-50: #f2f4fb;
+    --color-blue-100: #e7ebf6;
+    --color-blue-200: #cdd6ed;
+    --color-blue-300: #a6b8e4;
+    --color-blue-400: #6f91e6;
+    --color-blue-500: #376ae5;
+    --color-blue-600: #03144d;
+    --color-blue-700: #02103d;
+    --color-blue-800: #010c30;
+    --color-blue-900: #010820;
+    --color-blue-950: #00040f;
+
+    --color-sky-50: #f2f6ff;
+    --color-sky-100: #e6edff;
+    --color-sky-200: #cedcff;
+    --color-sky-300: #a8c0ff;
+    --color-sky-400: #7599f5;
+    --color-sky-500: #376ae5;
+    --color-sky-600: #03144d;
+    --color-sky-700: #02103d;
+    --color-sky-800: #010c30;
+    --color-sky-900: #010820;
+    --color-sky-950: #00040f;
+
+    --color-green-50: #effbf9;
+    --color-green-100: #ddf6f2;
+    --color-green-200: #b8ece5;
+    --color-green-300: #80dbd0;
+    --color-green-400: #45c7b9;
+    --color-green-500: #20b5a4;
+    --color-green-600: #168f84;
+    --color-green-700: #136f67;
+    --color-green-800: #105851;
+    --color-green-900: #0c4641;
+    --color-green-950: #062a27;
+
+    --color-emerald-50: #effbf9;
+    --color-emerald-100: #ddf6f2;
+    --color-emerald-200: #b8ece5;
+    --color-emerald-300: #80dbd0;
+    --color-emerald-400: #45c7b9;
+    --color-emerald-500: #20b5a4;
+    --color-emerald-600: #168f84;
+    --color-emerald-700: #136f67;
+    --color-emerald-800: #105851;
+    --color-emerald-900: #0c4641;
+    --color-emerald-950: #062a27;
+
+    --color-teal-50: #effbf9;
+    --color-teal-100: #ddf6f2;
+    --color-teal-200: #b8ece5;
+    --color-teal-300: #80dbd0;
+    --color-teal-400: #45c7b9;
+    --color-teal-500: #20b5a4;
+    --color-teal-600: #168f84;
+    --color-teal-700: #136f67;
+    --color-teal-800: #105851;
+    --color-teal-900: #0c4641;
+    --color-teal-950: #062a27;
+
+    --color-amber-50: #fff9e9;
+    --color-amber-100: #fff1c8;
+    --color-amber-200: #ffe28a;
+    --color-amber-300: #ffd04d;
+    --color-amber-400: #f4bb25;
+    --color-amber-500: #eda900;
+    --color-amber-600: #c98e00;
+    --color-amber-700: #996d00;
+    --color-amber-800: #725200;
+    --color-amber-900: #5b4200;
+    --color-amber-950: #342400;
+
+    --color-purple-50: #f7f3ff;
+    --color-purple-100: #eee6ff;
+    --color-purple-200: #dbcaff;
+    --color-purple-300: #c2a5ff;
+    --color-purple-400: #a27bff;
+    --color-purple-500: #8757f3;
+    --color-purple-600: #7040d5;
+    --color-purple-700: #5b32b1;
+    --color-purple-800: #4a2b8a;
+    --color-purple-900: #3d256f;
+    --color-purple-950: #271649;
+
+    --color-violet-50: #f7f3ff;
+    --color-violet-100: #eee6ff;
+    --color-violet-200: #dbcaff;
+    --color-violet-300: #c2a5ff;
+    --color-violet-400: #a27bff;
+    --color-violet-500: #8757f3;
+    --color-violet-600: #7040d5;
+    --color-violet-700: #5b32b1;
+    --color-violet-800: #4a2b8a;
+    --color-violet-900: #3d256f;
+    --color-violet-950: #271649;
+
+    --color-indigo-50: #f2f4fb;
+    --color-indigo-100: #e7ebf6;
+    --color-indigo-200: #cdd6ed;
+    --color-indigo-300: #a6b8e4;
+    --color-indigo-400: #6f91e6;
+    --color-indigo-500: #376ae5;
+    --color-indigo-600: #03144d;
+    --color-indigo-700: #02103d;
+    --color-indigo-800: #010c30;
+    --color-indigo-900: #010820;
+    --color-indigo-950: #00040f;
+}
+
+:root {
+    color-scheme: light;
+    font-family: Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.5;
+    font-weight: 400;
+    color: #14213d;
+    background: #f7f8fc;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+html {
+    background: #f7f8fc;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: #f7f8fc;
+}
+
+#root {
+    min-height: 100vh;
+}
