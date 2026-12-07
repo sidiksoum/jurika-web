@@ -316,7 +316,7 @@ export function OverviewPanel() {
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between border-b border-slate-100 pb-6">
           <div>
             <div className="flex items-center gap-2.5">
-              <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-tr from-sky-500 to-indigo-500 text-white shadow-md shadow-sky-500/20">
+              <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-brand-navy text-white">
                 <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.5">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 18 9 11.25l4.306 4.306a11.95 11.95 0 0 1 5.814-5.518l2.74-1.22m0 0-5.94-2.281m5.94 2.28-2.28 5.941" />
                 </svg>
@@ -370,11 +370,11 @@ export function OverviewPanel() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-indigo-100 bg-indigo-50/50 p-4">
-            <span className="text-xs font-semibold text-indigo-600 uppercase tracking-wider">Pic Journalier</span>
+          <div className="rounded-2xl border border-brand-mist bg-slate-50 p-4">
+            <span className="text-xs font-semibold text-brand-navy uppercase tracking-wider">Pic Journalier</span>
             <div className="mt-1 flex items-baseline gap-2">
               <span className="text-2xl font-black text-slate-900">{dailyCurveMetrics.peak}</span>
-              <span className="text-xs font-bold text-indigo-700">max / jour</span>
+              <span className="text-xs font-bold text-brand-navy">max / jour</span>
             </div>
           </div>
 
@@ -395,21 +395,6 @@ export function OverviewPanel() {
             onMouseLeave={() => setHoveredPointIndex(null)}
           >
             <defs>
-              <linearGradient id="curveAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#376ae5" stopOpacity="0.3" />
-                <stop offset="50%" stopColor="#a6b8e4" stopOpacity="0.12" />
-                <stop offset="100%" stopColor="#a6b8e4" stopOpacity="0.0" />
-              </linearGradient>
-
-              <linearGradient id="curveLineGrad" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0%" stopColor="#03144d" />
-                <stop offset="60%" stopColor="#376ae5" />
-                <stop offset="100%" stopColor="#8757f3" />
-              </linearGradient>
-
-              <filter id="glowEffect" x="-20%" y="-20%" width="140%" height="140%">
-                <feDropShadow dx="0" dy="4" stdDeviation="4" floodColor="#376ae5" floodOpacity="0.22" />
-              </filter>
             </defs>
 
             {/* Lignes horizontales de repère Y */}
@@ -439,17 +424,16 @@ export function OverviewPanel() {
             })}
 
             {/* Zone ombrée sous la courbe */}
-            <path d={areaPath} fill="url(#curveAreaGrad)" />
+            <path d={areaPath} fill="#03144d" fillOpacity="0.06" />
 
             {/* Tracé de la courbe principale */}
             <path
               d={curvePath}
               fill="none"
-              stroke="url(#curveLineGrad)"
+              stroke="#03144d"
               strokeWidth="3.5"
               strokeLinecap="round"
               strokeLinejoin="round"
-              filter="url(#glowEffect)"
             />
 
             {/* Ligne verticale de survol */}
@@ -460,7 +444,7 @@ export function OverviewPanel() {
                   y1={padTop}
                   x2={activePoint.x}
                   y2={bottomY}
-                  stroke="#376ae5"
+                  stroke="#eda900"
                   strokeWidth="1.5"
                   strokeDasharray="3 3"
                 />
@@ -478,7 +462,7 @@ export function OverviewPanel() {
                     cy={p.y}
                     r={isHovered ? 6.5 : (data.length <= 15 ? 4.5 : 3.5)}
                     fill={isHovered ? "#03144d" : "#ffffff"}
-                    stroke="#376ae5"
+                    stroke="#03144d"
                     strokeWidth={isHovered ? 3 : 2}
                     className="transition-all duration-150"
                   />
@@ -516,23 +500,23 @@ export function OverviewPanel() {
           {/* Tooltip flottant au survol */}
           {activePoint && (
             <div
-              className="pointer-events-none absolute z-20 rounded-2xl border border-slate-700 bg-slate-900/95 p-3.5 text-white shadow-xl backdrop-blur-md transition-all duration-75 text-xs"
+              className="pointer-events-none absolute z-20 rounded-2xl border border-slate-200 bg-white p-3.5 text-slate-700 shadow-lg transition-all duration-75 text-xs"
               style={{
                 left: `${(activePoint.x / width) * 100}%`,
                 top: `${(activePoint.y / height) * 100}%`,
                 transform: `translate(-50%, -120%)`
               }}
             >
-              <div className="font-bold text-sky-400 mb-1 border-b border-slate-700/60 pb-1">
+              <div className="mb-1 border-b border-slate-100 pb-1 font-bold text-brand-navy">
                 📅 {activePoint.data.fullDate}
               </div>
               <div className="flex items-center justify-between gap-4 py-0.5">
-                <span className="text-slate-300">Inscriptions :</span>
-                <span className="font-black text-white text-sm">{activePoint.data.total}</span>
+                <span className="text-slate-500">Inscriptions :</span>
+                <span className="text-sm font-black text-brand-navy">{activePoint.data.total}</span>
               </div>
               <div className="flex items-center justify-between gap-4 py-0.5">
-                <span className="text-amber-400">Comptes Premium :</span>
-                <span className="font-bold text-amber-400">{activePoint.data.premium}</span>
+                <span className="text-amber-700">Comptes Premium :</span>
+                <span className="font-bold text-amber-700">{activePoint.data.premium}</span>
               </div>
             </div>
           )}
@@ -541,7 +525,7 @@ export function OverviewPanel() {
         <div className="mt-4 flex flex-wrap items-center justify-between gap-4 text-[11px] font-medium text-slate-400 border-t border-slate-100 pt-4">
           <div className="flex items-center gap-4">
             <div className="flex items-center gap-1.5">
-              <span className="h-3 w-3 rounded-full bg-sky-500"></span>
+              <span className="h-3 w-3 rounded-full bg-brand-navy"></span>
               <span>Courbe des inscriptions journalières</span>
             </div>
             <div className="flex items-center gap-1.5">
@@ -605,7 +589,7 @@ export function OverviewPanel() {
                 return (
                   <div key={key} className="flex flex-col items-center flex-1 min-w-[130px] sm:min-w-[160px] h-full justify-end group">
                     {/* Badge d'indication au survol */}
-                    <div className="opacity-0 group-hover:opacity-100 bg-slate-900 text-white text-[11px] font-bold px-3 py-1.5 rounded-xl mb-2 transition-all duration-200 shadow-lg text-center whitespace-nowrap">
+                    <div className="opacity-0 group-hover:opacity-100 rounded-xl border border-slate-200 bg-white px-3 py-1.5 mb-2 text-center text-[11px] font-bold text-slate-700 shadow-md transition-all duration-200 whitespace-nowrap">
                       {data.total} {unitLabel} ({data.premium} premium)
                     </div>
 
@@ -615,7 +599,7 @@ export function OverviewPanel() {
                       <div className="flex flex-col items-center h-full justify-end">
                         <span className="text-[11px] font-bold text-sky-600 mb-1">{data.total}</span>
                         <div
-                          className="w-7 sm:w-8 rounded-t-xl transition-all duration-700 bg-gradient-to-t from-sky-600 to-sky-400 shadow-sm group-hover:brightness-110"
+                          className="w-7 sm:w-8 rounded-t-xl bg-brand-navy transition-all duration-500 group-hover:bg-brand-blue"
                           style={{ height: `${totalHeight}%` }}
                         />
                       </div>
@@ -624,7 +608,7 @@ export function OverviewPanel() {
                       <div className="flex flex-col items-center h-full justify-end">
                         <span className="text-[11px] font-bold text-amber-600 mb-1">{data.premium}</span>
                         <div
-                          className="w-7 sm:w-8 rounded-t-xl transition-all duration-700 bg-gradient-to-t from-amber-600 to-amber-400 shadow-sm group-hover:brightness-110"
+                          className="w-7 sm:w-8 rounded-t-xl bg-brand-gold transition-all duration-500 group-hover:bg-amber-500"
                           style={{ height: `${premiumHeight}%` }}
                         />
                       </div>
@@ -655,7 +639,7 @@ export function OverviewPanel() {
     subtitle: string,
     dataMap: { [key: string]: number },
     unitLabel: string,
-    gradientTone: string,
+    barColor: string,
     badgeLabel: string = 'Statistique'
   ) => {
     const entries = Object.entries(dataMap).sort((a, b) => b[1] - a[1])
@@ -688,14 +672,14 @@ export function OverviewPanel() {
 
                 return (
                   <div key={key} className="flex flex-col items-center flex-1 min-w-[130px] sm:min-w-[160px] h-full justify-end group">
-                    <div className="opacity-0 group-hover:opacity-100 bg-slate-900 text-white text-[11px] font-bold px-3 py-1.5 rounded-xl mb-2 transition-all duration-200 shadow-lg text-center whitespace-nowrap">
+                    <div className="opacity-0 group-hover:opacity-100 rounded-xl border border-slate-200 bg-white px-3 py-1.5 mb-2 text-center text-[11px] font-bold text-slate-700 shadow-md transition-all duration-200 whitespace-nowrap">
                       {value} {unitLabel}
                     </div>
 
                     <div className="flex flex-col items-center h-full justify-end w-full">
                       <span className="text-xs font-black text-slate-700 mb-1.5">{value}</span>
                       <div
-                        className={`w-12 sm:w-14 rounded-t-2xl transition-all duration-700 bg-gradient-to-t ${gradientTone} shadow-md group-hover:brightness-110`}
+                        className={`w-12 sm:w-14 rounded-t-2xl transition-all duration-500 ${barColor}`}
                         style={{ height: `${heightPercentage}%` }}
                       />
                     </div>
@@ -774,14 +758,14 @@ export function OverviewPanel() {
       {/* Cartes KPI synthétiques */}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {[
-          { label: 'Utilisateurs globaux', value: stats.totalUsers, subtitle: `${stats.premiumUsers} comptes Premium`, tone: 'from-sky-500 to-cyan-400' },
-          { label: 'Classes & Promotions', value: stats.totalYears, subtitle: 'Niveaux académiques', tone: 'from-indigo-500 to-violet-400' },
-          { label: 'Fiches de cours', value: stats.totalCourses, subtitle: 'Supports de révision', tone: 'from-emerald-500 to-teal-400' },
-          { label: 'Questions de Quiz', value: stats.totalQuizzes, subtitle: 'QCM & QCD actifs', tone: 'from-amber-500 to-orange-400' },
+          { label: 'Utilisateurs globaux', value: stats.totalUsers, subtitle: `${stats.premiumUsers} comptes Premium`, tone: 'bg-brand-navy' },
+          { label: 'Classes & Promotions', value: stats.totalYears, subtitle: 'Niveaux académiques', tone: 'bg-brand-blue' },
+          { label: 'Fiches de cours', value: stats.totalCourses, subtitle: 'Supports de révision', tone: 'bg-brand-teal' },
+          { label: 'Questions de Quiz', value: stats.totalQuizzes, subtitle: 'QCM & QCD actifs', tone: 'bg-brand-gold' },
         ].map((stat) => (
           <div key={stat.label} className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm flex flex-col justify-between">
             <div>
-              <div className={`mb-4 h-2 rounded-full bg-gradient-to-r ${stat.tone}`} />
+              <div className={`mb-4 h-1.5 rounded-full ${stat.tone}`} />
               <div className="text-xs font-bold uppercase tracking-wider text-slate-400">{stat.label}</div>
             </div>
             <div className="mt-4 flex items-end justify-between">
@@ -819,7 +803,7 @@ export function OverviewPanel() {
         "Répartition démographique des effectifs étudiants par promotion",
         stats.usersByYear,
         "étudiants",
-        "from-indigo-600 to-violet-400",
+        "bg-brand-navy",
         "Promotions"
       )}
 
@@ -829,7 +813,7 @@ export function OverviewPanel() {
         "Répartition des étudiants selon leur domaine d'étude",
         stats.usersByFiliere,
         "étudiants",
-        "from-sky-600 to-cyan-400",
+        "bg-brand-blue",
         "Filières"
       )}
 
@@ -839,7 +823,7 @@ export function OverviewPanel() {
         "Disponibilité des ressources pédagogiques par niveau d'études",
         stats.coursesByYear,
         "supports de cours",
-        "from-emerald-600 to-teal-400",
+        "bg-brand-teal",
         "Ressources Cours"
       )}
 
@@ -849,7 +833,7 @@ export function OverviewPanel() {
         "Couverture pédagogique par domaine de formation",
         stats.coursesByFiliere,
         "supports de cours",
-        "from-amber-600 to-orange-400",
+        "bg-brand-gold",
         "Ressources Filières"
       )}
     </div>

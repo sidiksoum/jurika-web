@@ -1,633 +1,612 @@
-import { useState, useEffect, useRef } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import logoJurika from '../assets/jurika-mark.png'
+
+const mobileScreens = [
+  {
+    src: '/images/mobile/dashboard.jpg',
+    alt: 'Accueil Jurika avec objectifs et reprise des révisions',
+    label: 'Votre accueil',
+    description: 'Retrouvez vos cours et reprenez vos révisions là où vous les avez laissées.',
+  },
+  {
+    src: '/images/mobile/course.jpg',
+    alt: 'Fiche de cours de droit avec les onglets Résumé, Vidéo et Quiz',
+    label: 'Des cours clairs',
+    description: 'Avancez dans les notions juridiques avec des fiches organisées et faciles à parcourir.',
+  },
+  {
+    src: '/images/mobile/quiz.jpg',
+    alt: 'Question de quiz de droit avec plusieurs réponses à sélectionner',
+    label: 'Des quiz pour pratiquer',
+    description: 'Testez votre compréhension et entraînez-vous question après question.',
+  },
+  {
+    src: '/images/mobile/reward.jpg',
+    alt: 'Résultat d’un quiz avec le score et les options de correction',
+    label: 'Vos progrès en vue',
+    description: 'Consultez vos résultats et gardez le cap sur vos objectifs.',
+  },
+]
 
 interface LandingPageProps {
   onNavigate: (path: string) => void
 }
 
-// Composant utilitaire pour animer les éléments au défilement avec choix de direction
 function ScrollReveal({
   children,
   className = '',
   delay = 0,
-  direction = 'up'
+  direction = 'up',
 }: {
-  children: React.ReactNode;
-  className?: string;
-  delay?: number;
-  direction?: 'up' | 'down' | 'left' | 'right'
+  children: ReactNode
+  className?: string
+  delay?: number
+  direction?: 'up' | 'left' | 'right'
 }) {
   const [isVisible, setIsVisible] = useState(false)
-  const domRef = useRef<HTMLDivElement>(null)
+  const elementRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
+    const element = elementRef.current
+    if (!element) return
+
+    if (!('IntersectionObserver' in window)) {
+      setIsVisible(true)
+      return
+    }
+
     const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setIsVisible(true)
-            observer.unobserve(entry.target)
-          }
-        })
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setIsVisible(true)
+          observer.unobserve(entry.target)
+        }
       },
-      { threshold: 0.1, rootMargin: '0px 0px -50px 0px' }
+      { threshold: 0.12, rootMargin: '0px 0px -36px 0px' },
     )
 
-    const current = domRef.current
-    if (current) {
-      observer.observe(current)
-    }
-
-    return () => {
-      if (current) observer.unobserve(current)
-    }
+    observer.observe(element)
+    return () => observer.disconnect()
   }, [])
 
-  const getTranslationClass = () => {
-    if (isVisible) return 'opacity-100 translate-x-0 translate-y-0 scale-100'
-    switch (direction) {
-      case 'left':
-        return 'opacity-0 translate-x-16 scale-98' // Entre depuis la droite vers la gauche
-      case 'right':
-        return 'opacity-0 -translate-x-16 scale-98' // Entre depuis la gauche vers la droite
-      case 'down':
-        return 'opacity-0 -translate-y-12 scale-98'
-      case 'up':
-      default:
-        return 'opacity-0 translate-y-16 scale-98' // Entre depuis le bas vers le haut
-    }
-  }
+  const hiddenTransform = {
+    up: 'translate3d(0, 24px, 0)',
+    left: 'translate3d(24px, 0, 0)',
+    right: 'translate3d(-24px, 0, 0)',
+  }[direction]
 
   return (
     <div
-      ref={domRef}
-      className={`transition-all duration-1000 cubic-bezier(0.16, 1, 0.3, 1) transform ${getTranslationClass()} ${className}`}
-      style={{ transitionDelay: `${delay}ms` }}
+      ref={elementRef}
+      className={`landing-reveal ${className}`}
+      style={{
+        opacity: isVisible ? 1 : 0,
+        transform: isVisible ? 'translate3d(0, 0, 0)' : hiddenTransform,
+        transitionDelay: `${delay}ms`,
+      }}
     >
       {children}
     </div>
   )
 }
 
-export function LandingPage({ onNavigate }: LandingPageProps) {
-  const [isMobileNavOpen, setIsMobileNavOpen] = useState(false)
+function ArrowIcon({ className = 'h-4 w-4' }: { className?: string }) {
+  return (
+    <svg
+      aria-hidden="true"
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M7 17 17 7M7 7h10v10" />
+    </svg>
+  )
+}
+
+function FeatureIcon({ kind }: { kind: 'book' | 'quiz' | 'progress' }) {
+  const paths = {
+    book: (
+      <>
+        <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21z" />
+        <path d="M4 5.5v13A2.5 2.5 0 0 1 6.5 16H20M8 7h8M8 10h8" />
+      </>
+    ),
+    quiz: (
+      <>
+        <path d="M12 3 2.5 8 12 13l9.5-5L12 3Z" />
+        <path d="M6 10v5c3.5 3 8.5 3 12 0v-5M21.5 8v7" />
+      </>
+    ),
+    progress: (
+      <>
+        <path d="M3 17 9 11l4 4 8-9" />
+        <path d="M15 6h6v6" />
+      </>
+    ),
+  }[kind]
 
   return (
-    <div className="min-h-screen bg-white font-sans text-slate-800 selection:bg-brand-gold selection:text-brand-navy overflow-x-hidden relative">
+    <svg
+      aria-hidden="true"
+      className="h-5 w-5"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      {paths}
+    </svg>
+  )
+}
 
-      {/* Styles CSS pour les effets de flottement et micro-animations */}
+export function LandingPage({ onNavigate }: LandingPageProps) {
+  const [isMobileNavOpen, setIsMobileNavOpen] = useState(false)
+  const [activeScreenIndex, setActiveScreenIndex] = useState(0)
+
+  useEffect(() => {
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (reduceMotion) return
+
+    const intervalId = window.setInterval(() => {
+      setActiveScreenIndex((index) => (index + 1) % mobileScreens.length)
+    }, 5200)
+
+    return () => window.clearInterval(intervalId)
+  }, [])
+
+  const activeScreen = mobileScreens[activeScreenIndex]
+
+  return (
+    <div className="min-h-screen overflow-hidden bg-[#f7f8fc] font-sans text-[#15213d] selection:bg-brand-gold/30 selection:text-brand-navy">
       <style>{`
-        @keyframes float {
-          0%, 100% { transform: translateY(0px) rotate(0deg); }
-          50% { transform: translateY(-10px) rotate(0.5deg); }
+        @keyframes jurika-float {
+          0%, 100% { transform: translateY(0); }
+          50% { transform: translateY(-9px); }
         }
-        @keyframes float-slow {
-          0%, 100% { transform: translateY(0px); }
-          50% { transform: translateY(-6px); }
+        @keyframes jurika-screen-enter {
+          from { opacity: .7; transform: scale(.985); }
+          to { opacity: 1; transform: scale(1); }
         }
-        @keyframes fadeIn {
-          from { opacity: 0; transform: translateY(-8px); }
-          to { opacity: 1; transform: translateY(0); }
-        }
-        .animate-float {
-          animation: float 6s ease-in-out infinite;
-        }
-        .animate-float-slow {
-          animation: float-slow 8s ease-in-out infinite;
-        }
-        .animate-fadeIn {
-          animation: fadeIn 0.25s ease-out forwards;
-        }
-        .text-gradient {
-          background: linear-gradient(120deg, #03144d 0%, #376ae5 55%, #eda900 100%);
-          -webkit-background-clip: text;
-          -webkit-text-fill-color: transparent;
+        .jurika-float { animation: jurika-float 7s ease-in-out infinite; }
+        .jurika-screen-enter { animation: jurika-screen-enter .45s ease-out both; }
+        .landing-reveal { transition: opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1); }
+        @media (prefers-reduced-motion: reduce) {
+          .jurika-float, .jurika-screen-enter { animation: none !important; }
+          .landing-reveal { transition: none !important; }
+          html { scroll-behavior: auto !important; }
         }
       `}</style>
 
-      {/* Header / Navigation */}
-      <header className="relative z-50 mx-auto max-w-7xl px-6 py-5 flex items-center justify-between border-b border-slate-100 bg-white/90 backdrop-blur-md sticky top-0 transition duration-350">
-        <div className="flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white p-1 border border-brand-mist shadow-sm transform hover:scale-105 transition duration-300">
-            <img src={logoJurika} alt="Logo Jurika" className="h-full w-full object-contain rounded-lg" />
-          </div>
-          <div className="leading-tight">
-            <span className="text-lg font-black tracking-tight text-slate-900">Jurika</span>
-            <p className="mt-0.5 text-[10px] font-semibold tracking-wide text-slate-500">Apprends. Comprends. Réussis.</p>
-          </div>
-        </div>
+      <header className="sticky top-0 z-50 border-b border-slate-200/70 bg-white/95 backdrop-blur-xl">
+        <div className="mx-auto flex h-[76px] max-w-7xl items-center justify-between px-5 sm:px-8">
+          <a href="#" className="flex items-center gap-3" aria-label="Jurika, accueil">
+            <span className="flex h-11 w-11 items-center justify-center rounded-2xl border border-slate-100 bg-white p-1 shadow-sm">
+              <img src={logoJurika} alt="" className="h-full w-full object-contain" />
+            </span>
+            <span className="leading-tight">
+              <span className="block text-lg font-black tracking-tight text-brand-navy">Jurika</span>
+              <span className="mt-0.5 block text-[10px] font-semibold tracking-wide text-slate-500">
+                Apprends. Comprends. Réussis.
+              </span>
+            </span>
+          </a>
 
-        {/* Liens de navigation pour grands écrans */}
-        <nav className="hidden md:flex items-center gap-6">
-          <a href="#features" className="text-sm font-semibold text-slate-600 hover:text-brand-blue transition duration-300">Fonctionnalités</a>
-          <a href="#filiere" className="text-sm font-semibold text-slate-600 hover:text-brand-blue transition duration-300">Matières</a>
-          <a href="#download" className="text-sm font-semibold text-slate-600 hover:text-brand-blue transition duration-300">Application mobile</a>
-          <button
-            onClick={() => onNavigate('/politique-confidentialite')}
-            className="text-sm font-semibold text-slate-500 hover:text-brand-blue transition duration-300 cursor-pointer bg-transparent border-none p-0"
-          >
-            Confidentialité
-          </button>
-        </nav>
-
-        {/* Bouton Hamburger pour mobiles */}
-        <button
-          onClick={() => setIsMobileNavOpen(!isMobileNavOpen)}
-          className="flex md:hidden h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 transition duration-300 cursor-pointer"
-          aria-label="Menu de navigation"
-        >
-          {isMobileNavOpen ? (
-            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.5"><path strokeLinecap="round" strokeLinejoin="round" d="M6 18 18 6M6 6l12 12" /></svg>
-          ) : (
-            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.5"><path strokeLinecap="round" strokeLinejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" /></svg>
-          )}
-        </button>
-
-        {/* Menu déroulant mobile */}
-        {isMobileNavOpen && (
-          <div className="absolute top-full left-0 right-0 border-b border-slate-100 bg-white/95 backdrop-blur-md px-6 py-4 shadow-xl flex flex-col gap-4 md:hidden z-45 transition-all duration-300 animate-fadeIn">
-            <a
-              href="#features"
-              onClick={() => setIsMobileNavOpen(false)}
-              className="text-sm font-bold text-slate-700 hover:text-brand-blue py-2 border-b border-slate-50"
-            >
-              Fonctionnalités
+          <nav className="hidden items-center gap-8 md:flex" aria-label="Navigation principale">
+            <a href="#features" className="text-sm font-semibold text-slate-600 transition hover:text-brand-navy">
+              L’expérience
             </a>
-            <a
-              href="#filiere"
-              onClick={() => setIsMobileNavOpen(false)}
-              className="text-sm font-bold text-slate-700 hover:text-brand-blue py-2 border-b border-slate-50"
-            >
-              Matières
+            <a href="#apercu" className="text-sm font-semibold text-slate-600 transition hover:text-brand-navy">
+              L’application
             </a>
+            <a href="#ambition" className="text-sm font-semibold text-slate-600 transition hover:text-brand-navy">
+              Notre ambition
+            </a>
+          </nav>
+
+          <div className="hidden items-center gap-3 md:flex">
+            <button
+              onClick={() => onNavigate('/politique-confidentialite')}
+              className="rounded-xl px-3 py-2 text-sm font-semibold text-slate-500 transition hover:text-brand-navy"
+            >
+              Confidentialité
+            </button>
             <a
               href="#download"
-              onClick={() => setIsMobileNavOpen(false)}
-              className="text-sm font-bold text-slate-700 hover:text-brand-blue py-2 border-b border-slate-50"
+              className="inline-flex items-center gap-2 rounded-xl bg-brand-navy px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#10265f]"
             >
-              Application mobile
+              Découvrir Jurika <ArrowIcon className="h-3.5 w-3.5" />
             </a>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setIsMobileNavOpen((open) => !open)}
+            className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-brand-navy md:hidden"
+            aria-label={isMobileNavOpen ? 'Fermer le menu' : 'Ouvrir le menu'}
+            aria-expanded={isMobileNavOpen}
+            aria-controls="mobile-navigation"
+          >
+            {isMobileNavOpen ? (
+              <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="m6 6 12 12M18 6 6 18" />
+              </svg>
+            ) : (
+              <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M4 7h16M4 12h16M4 17h16" />
+              </svg>
+            )}
+          </button>
+        </div>
+
+        {isMobileNavOpen && (
+          <nav
+            id="mobile-navigation"
+            className="absolute left-0 right-0 top-full flex flex-col gap-1 border-b border-slate-200 bg-white px-5 py-4 shadow-lg md:hidden"
+            aria-label="Navigation mobile"
+          >
+            {[
+              ['L’expérience', '#features'],
+              ['L’application', '#apercu'],
+              ['Notre ambition', '#ambition'],
+              ['Disponibilité', '#download'],
+            ].map(([label, href]) => (
+              <a
+                key={href}
+                href={href}
+                onClick={() => setIsMobileNavOpen(false)}
+                className="rounded-lg px-3 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+              >
+                {label}
+              </a>
+            ))}
             <button
               onClick={() => {
                 setIsMobileNavOpen(false)
                 onNavigate('/politique-confidentialite')
               }}
-              className="text-sm font-bold text-left text-slate-700 hover:text-brand-blue py-2 cursor-pointer bg-transparent border-none p-0"
+              className="rounded-lg px-3 py-3 text-left text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
             >
-              Politique de Confidentialité
+              Confidentialité
             </button>
-          </div>
+          </nav>
         )}
       </header>
 
-      {/* Hero Section */}
-      <section className="relative z-10 mx-auto max-w-7xl px-6 pt-16 pb-20 lg:pt-24 lg:pb-28 grid gap-12 lg:grid-cols-12 items-center">
-
-        {/* Texte du Hero - Glisse depuis la gauche */}
-        <ScrollReveal direction="right" className="space-y-8 lg:col-span-6">
-          <div className="inline-flex items-center gap-2 rounded-full bg-brand-mist/60 px-4 py-1.5 text-xs font-bold text-brand-navy border border-brand-mist backdrop-blur-sm">
-            <span className="flex h-2 w-2 rounded-full bg-brand-gold animate-pulse" />
-            APPRENDRE LE DROIT, AUTREMENT
-          </div>
-
-          <h1 className="text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl lg:text-6xl leading-tight">
-            Votre réussite en droit commence <span className="text-gradient font-black">avec Jurika.</span>
-          </h1>
-
-          <p className="text-lg text-slate-600 leading-relaxed">
-            Des cours clairs, des quiz ciblés et un suivi de progression pour apprendre le droit avec méthode, à votre rythme.
-          </p>
-
-          {/* Boutons d'action */}
-          <div className="flex flex-col sm:flex-row gap-4 pt-2">
-            <button onClick={() => document.getElementById('filiere')?.scrollIntoView({ behavior: 'smooth' })} className="group inline-flex items-center justify-center gap-3 rounded-2xl bg-brand-navy px-8 py-4 text-base font-bold text-white shadow-lg shadow-brand-navy/20 transition-all duration-300 hover:-translate-y-0.5 hover:bg-brand-blue">Explorer les matières</button>
-            <a
-              href="#features"
-              className="inline-flex items-center justify-center gap-2 rounded-2xl border border-brand-mist bg-white hover:bg-brand-mist/40 px-8 py-4 text-base font-bold text-brand-navy transition-all duration-300"
-            >
-              Découvrir Jurika
-            </a>
-          </div>
-
-          {/* Statistiques clés */}
-          <div className="grid grid-cols-3 gap-6 pt-6 border-t border-slate-100">
-            <div>
-              <div className="text-2xl font-black text-brand-navy">Cours</div>
-              <div className="text-xs text-slate-500 font-semibold mt-1">Fiches de révision</div>
+      <main>
+        <section className="relative mx-auto grid max-w-7xl items-center gap-12 px-5 pb-20 pt-14 sm:px-8 sm:pt-20 lg:min-h-[650px] lg:grid-cols-[.94fr_1.06fr] lg:gap-8 lg:pb-24 lg:pt-16">
+          <div aria-hidden="true" className="pointer-events-none absolute -left-44 top-8 h-80 w-80 rounded-full bg-[#edf0f8]" />
+          <ScrollReveal className="relative z-10 max-w-2xl" direction="right">
+            <div className="mb-6 inline-flex items-center gap-2.5 rounded-full border border-[#e4e8f0] bg-white px-3.5 py-2 text-[11px] font-extrabold tracking-[.13em] text-brand-navy shadow-sm">
+              <span className="h-2 w-2 rounded-full bg-brand-gold" />
+              APPRENDRE LE DROIT, AUTREMENT
             </div>
-            <div>
-              <div className="text-2xl font-black text-brand-blue">Quiz</div>
-              <div className="text-xs text-slate-500 font-semibold mt-1">Pour s'entraîner</div>
+            <h1 className="max-w-[680px] text-[2.7rem] font-black leading-[1.06] tracking-[-.055em] text-brand-navy sm:text-6xl lg:text-[4.35rem]">
+              Le droit devient plus clair, <span className="relative inline-block">à chaque révision<span className="absolute -bottom-1 left-0 h-1.5 w-2/3 rounded-full bg-brand-gold sm:bottom-0" /></span>.
+            </h1>
+            <p className="mt-7 max-w-xl text-base leading-7 text-slate-600 sm:text-lg sm:leading-8">
+              Jurika vous aide à apprendre avec méthode grâce à des fiches de cours, des quiz et un suivi de progression réunis dans une seule application.
+            </p>
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+              <a
+                href="#apercu"
+                className="inline-flex min-h-14 items-center justify-center gap-3 rounded-2xl bg-brand-navy px-6 text-sm font-extrabold text-white shadow-[0_12px_28px_rgba(3,20,77,.16)] transition duration-300 hover:-translate-y-0.5 hover:bg-[#10265f]"
+              >
+                Explorer l’application <ArrowIcon className="h-4 w-4" />
+              </a>
+              <a
+                href="#features"
+                className="inline-flex min-h-14 items-center justify-center rounded-2xl border border-slate-200 bg-white px-6 text-sm font-bold text-brand-navy transition hover:border-brand-navy/30 hover:bg-slate-50"
+              >
+                Comment ça marche
+              </a>
             </div>
-            <div>
-              <div className="text-2xl font-black text-brand-teal">Suivi</div>
-              <div className="text-xs text-slate-500 font-semibold mt-1">Votre progression</div>
-            </div>
-          </div>
-        </ScrollReveal>
-
-        {/* Visuel du Hero - Glisse depuis la droite */}
-        <ScrollReveal direction="left" className="lg:col-span-6 relative flex items-center justify-center w-full">
-          <div className="relative w-full max-w-2xl rounded-3xl overflow-hidden shadow-2xl border-4 border-white shadow-brand-navy/15 bg-brand-mist aspect-[4/3] z-10 hover:scale-101 transition duration-500">
-            <img
-              src="/images/students/study-community.jpg"
-              alt="Des étudiants révisent ensemble dans une bibliothèque"
-              className="w-full h-full object-cover"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-brand-navy/65 via-transparent to-transparent" />
-            <div className="absolute bottom-5 left-5 rounded-2xl border border-white/25 bg-brand-navy/75 px-4 py-3 text-white shadow-lg backdrop-blur-md">
-              <p className="text-xs font-bold uppercase tracking-[0.16em] text-brand-gold">Apprendre ensemble</p>
-              <p className="mt-1 text-sm font-semibold">Le droit, pas à pas.</p>
-            </div>
-          </div>
-
-          {/* Téléphone CSS flottant chevauchant l'image */}
-          <div className="animate-float absolute -bottom-10 -right-6 lg:-right-8 w-[180px] h-[360px] rounded-[30px] border-[6px] border-slate-800 bg-slate-950 shadow-2xl overflow-hidden flex flex-col z-20 ring-1 ring-white/10 hidden sm:flex">
-            <div className="h-6 pt-2 px-4 flex justify-between items-center text-[7px] font-bold text-slate-400 select-none z-30 shrink-0">
-              <span>09:41</span>
-              <span className="w-2.5 h-1.5 bg-slate-400 rounded-xs inline-block" />
-            </div>
-            <div className="flex-1 p-2.5 bg-slate-900 text-slate-100 overflow-hidden flex flex-col justify-between">
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between">
-                  <span className="text-[7px] font-bold text-brand-gold">Droit civil</span>
-                  <span className="rounded-full bg-brand-gold/15 px-1.5 py-0.5 text-[6px] font-bold text-brand-gold">L2</span>
-                </div>
-                <div className="rounded-lg bg-slate-800 p-2 border border-slate-700/30">
-                  <p className="text-[8px] font-bold text-white leading-tight">À quoi sert un contrat ?</p>
-                  <div className="mt-2 space-y-1">
-                    <div className="rounded-md border border-slate-700 bg-slate-850 p-1 text-[7px] text-slate-350">A. Créer des obligations</div>
-                    <div className="rounded-md border border-brand-teal/40 bg-brand-teal/10 p-1 text-[7px] text-brand-teal flex items-center justify-between">
-                      <span>B. Organiser des obligations</span>
-                      <span className="text-[6px]">✔️</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div className="h-6 rounded-lg bg-brand-gold flex items-center justify-center text-[8px] font-bold text-brand-navy shadow-md">
-                Progression validée
-              </div>
-            </div>
-          </div>
-        </ScrollReveal>
-      </section>
-
-      {/* Section Description & Fonctionnalités Clés */}
-      <section id="features" className="relative z-10 bg-slate-50/70 py-24 border-y border-slate-100">
-        <div className="mx-auto max-w-7xl px-6 grid gap-12 lg:grid-cols-12 items-center">
-
-          {/* Image illustrative gauche - Glisse depuis la gauche */}
-          <ScrollReveal direction="right" className="lg:col-span-5 flex justify-center w-full">
-            <div className="relative w-full max-w-xl rounded-3xl overflow-hidden shadow-xl border-4 border-white bg-slate-100 aspect-[3/4] hover:scale-101 transition duration-500">
-              <img
-                src="/images/students/study-group.jpg"
-                alt="Des étudiants échangent autour de leurs notes de cours"
-                className="w-full h-full object-cover"
-                loading="lazy"
-                decoding="async"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-brand-navy/35 to-transparent" />
+            <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-slate-200 pt-6 text-xs font-semibold text-slate-600 sm:text-sm">
+              <span className="inline-flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-brand-gold" /> Fiches structurées</span>
+              <span className="inline-flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-brand-teal" /> Quiz d’entraînement</span>
+              <span className="inline-flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-brand-blue" /> Progression suivie</span>
             </div>
           </ScrollReveal>
 
-          {/* Caractéristiques de l'application - Glissent depuis la droite */}
-          <ScrollReveal direction="left" className="space-y-8 lg:col-span-7">
-            <div className="space-y-3">
-              <span className="text-xs font-bold text-brand-blue uppercase tracking-widest">Des outils pour vos études</span>
-              <h2 className="text-3xl font-extrabold text-slate-900 sm:text-4xl tracking-tight">
-                Étudiez efficacement avec nos outils intégrés
-              </h2>
-              <p className="text-slate-650 max-w-2xl leading-relaxed">
-                Notre plateforme permet de centraliser et d'organiser les apprentissages pour que chaque session de révision soit synonyme de progression.
-              </p>
+          <ScrollReveal className="relative mx-auto w-full max-w-[610px] lg:ml-auto" direction="left">
+            <div className="relative h-[390px] sm:h-[500px]">
+              <div className="absolute inset-x-0 bottom-5 top-0 overflow-hidden rounded-[2rem] border-[6px] border-white bg-[#e8ebf3] shadow-[0_28px_70px_rgba(3,20,77,.13)] sm:rounded-[2.5rem]">
+                <img
+                  src="/images/students/graduate-diploma.jpg"
+                  alt="Un jeune diplômé africain en toge et toque tient son diplôme"
+                  className="h-full w-full object-cover object-[50%_58%]"
+                  fetchPriority="high"
+                />
+              </div>
+              <div className="absolute bottom-10 left-4 max-w-[190px] rounded-2xl border border-white/80 bg-white/95 p-4 shadow-lg backdrop-blur sm:bottom-14 sm:left-7 sm:max-w-[225px] sm:p-5">
+                <p className="text-[10px] font-extrabold uppercase tracking-[.16em] text-brand-blue">Votre avenir se construit</p>
+                <p className="mt-2 text-sm font-bold leading-5 text-brand-navy sm:text-base">Un objectif, une notion, un pas après l’autre.</p>
+              </div>
+              <div className="jurika-float absolute -bottom-1 right-0 z-10 w-[142px] overflow-hidden rounded-[29px] border-[6px] border-brand-navy bg-brand-navy p-[3px] shadow-[0_22px_50px_rgba(3,20,77,.3)] sm:-right-1 sm:w-[184px] sm:rounded-[36px] sm:border-[7px] sm:p-1">
+                <img
+                  src="/images/mobile/dashboard.jpg"
+                  alt="Aperçu de l’accueil mobile Jurika"
+                  className="aspect-[9/18.8] w-full rounded-[21px] object-cover object-top sm:rounded-[27px]"
+                />
+              </div>
+              <div className="absolute right-2 top-5 z-10 rounded-2xl border border-white/80 bg-white/95 px-3.5 py-3 shadow-lg sm:right-5 sm:top-8">
+                <p className="text-[10px] font-bold text-slate-500">Votre rythme</p>
+                <p className="mt-0.5 text-sm font-extrabold text-brand-navy">Vos révisions, simplement</p>
+              </div>
             </div>
+          </ScrollReveal>
+        </section>
 
-            <div className="grid gap-6 sm:grid-cols-2">
+        <section className="border-y border-slate-200/80 bg-white">
+          <div className="mx-auto grid max-w-7xl gap-5 px-5 py-7 sm:grid-cols-3 sm:px-8 sm:py-8">
+            {[
+              ['01', 'Comprendre', 'Des cours pensés pour faciliter vos révisions.'],
+              ['02', 'S’entraîner', 'Des quiz pour passer de la lecture à la pratique.'],
+              ['03', 'Progresser', 'Un aperçu de vos résultats pour garder le cap.'],
+            ].map(([number, title, description]) => (
+              <div key={number} className="flex items-start gap-4 px-2 sm:px-5">
+                <span className="mt-0.5 text-xs font-black tracking-widest text-brand-gold">{number}</span>
+                <div>
+                  <h2 className="text-sm font-extrabold text-brand-navy">{title}</h2>
+                  <p className="mt-1 text-xs leading-5 text-slate-500 sm:text-sm">{description}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section id="features" className="scroll-mt-24 py-20 sm:py-28">
+          <div className="mx-auto max-w-7xl px-5 sm:px-8">
+            <ScrollReveal className="mx-auto max-w-2xl text-center">
+              <p className="text-xs font-extrabold uppercase tracking-[.18em] text-brand-blue">Une méthode qui vous accompagne</p>
+              <h2 className="mt-4 text-3xl font-black tracking-tight text-brand-navy sm:text-4xl">
+                Tout pour avancer avec confiance
+              </h2>
+              <p className="mt-4 text-sm leading-7 text-slate-600 sm:text-base">
+                Des outils complémentaires pour organiser vos révisions et mieux retenir les notions de droit.
+              </p>
+            </ScrollReveal>
+
+            <div className="mt-12 grid gap-5 md:grid-cols-3">
               {[
                 {
-                  title: "Fiches de cours",
-                  desc: "Retrouvez les notions juridiques essentielles organisées par matière.",
-                  icon: (
-                    <svg className="h-5 w-5 text-brand-blue" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
-                      <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
-                    </svg>
-                  )
+                  kind: 'book' as const,
+                  title: 'Des fiches faciles à parcourir',
+                  text: 'Retrouvez les notions essentielles dans des cours structurés pour réviser à votre rythme.',
+                  tone: 'bg-[#eef1fa] text-brand-navy',
                 },
                 {
-                  title: "Quiz d'entraînement",
-                  desc: "Vérifiez votre compréhension des cours avec des questions ciblées.",
-                  icon: (
-                    <svg className="h-5 w-5 text-brand-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
-                      <path d="M6 12v5c0 2 2 3 6 3s6-1 6-3v-5" />
-                    </svg>
-                  )
+                  kind: 'quiz' as const,
+                  title: 'Des quiz pour pratiquer',
+                  text: 'Vérifiez votre compréhension et entraînez-vous à mobiliser les notions étudiées.',
+                  tone: 'bg-[#fff5dc] text-[#9b7000]',
                 },
                 {
-                  title: "Suivi de progression",
-                  desc: "Suivez vos résultats et repérez les matières à approfondir.",
-                  icon: (
-                    <svg className="h-5 w-5 text-brand-teal" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                      <polyline points="23 6 13.5 15.5 8.5 10.5 1 18" />
-                      <polyline points="17 6 23 6 23 12" />
-                    </svg>
-                  )
+                  kind: 'progress' as const,
+                  title: 'Un suivi de vos progrès',
+                  text: 'Consultez vos résultats, valorisez vos efforts et identifiez les sujets à revoir.',
+                  tone: 'bg-[#e9f7f4] text-[#168f84]',
                 },
-                {
-                  title: "Sauvegarde & Synchronisation",
-                  desc: "Grâce à notre intégration Firebase, vos scores sont sauvegardés et synchronisés automatiquement dès que vous retrouvez du réseau.",
-                  icon: (
-                    <svg className="h-5 w-5 text-brand-purple" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                      <path d="m9 11 2 2 4-4" />
-                    </svg>
-                  )
-                }
-              ].map((feat, idx) => (
-                <div key={idx} className="rounded-2xl border border-slate-100 bg-white p-5 flex items-start gap-4 hover:border-brand-blue/40 hover:shadow-lg hover:shadow-slate-100/50 transition duration-300">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-mist/50 shrink-0">
-                    {feat.icon}
-                  </div>
-                  <div className="space-y-1">
-                    <h3 className="text-sm font-bold text-slate-900">{feat.title}</h3>
-                    <p className="text-xs text-slate-550 leading-relaxed">{feat.desc}</p>
-                  </div>
-                </div>
+              ].map((feature, index) => (
+                <ScrollReveal key={feature.title} delay={index * 90}>
+                  <article className="h-full rounded-[1.6rem] border border-slate-200/80 bg-white p-7 shadow-[0_8px_30px_rgba(15,35,75,.035)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_42px_rgba(15,35,75,.09)] sm:p-8">
+                    <span className={`flex h-12 w-12 items-center justify-center rounded-2xl ${feature.tone}`}>
+                      <FeatureIcon kind={feature.kind} />
+                    </span>
+                    <h3 className="mt-6 text-lg font-extrabold tracking-tight text-brand-navy">{feature.title}</h3>
+                    <p className="mt-3 text-sm leading-6 text-slate-600">{feature.text}</p>
+                    <span className="mt-7 block h-px w-full bg-slate-100" />
+                    <span className="mt-4 inline-flex items-center gap-2 text-xs font-bold text-brand-navy">
+                      Pensé pour vos révisions <span aria-hidden="true" className="text-brand-gold">↗</span>
+                    </span>
+                  </article>
+                </ScrollReveal>
               ))}
             </div>
-          </ScrollReveal>
-        </div>
-      </section>
+          </div>
+        </section>
 
-      {/* Section Matières - Glissent vers le haut */}
-      <section id="filiere" className="relative z-10 py-24 bg-white">
-        <div className="mx-auto max-w-7xl px-6 space-y-16">
+        <section id="apercu" className="scroll-mt-24 overflow-hidden border-y border-slate-200/80 bg-white py-20 sm:py-28">
+          <div className="mx-auto grid max-w-7xl items-center gap-14 px-5 sm:px-8 lg:grid-cols-[.92fr_1.08fr]">
+            <ScrollReveal className="max-w-xl" direction="right">
+              <p className="text-xs font-extrabold uppercase tracking-[.18em] text-brand-blue">Dans votre poche</p>
+              <h2 className="mt-4 text-3xl font-black leading-tight tracking-tight text-brand-navy sm:text-4xl">
+                Une expérience claire, du cours au quiz
+              </h2>
+              <p className="mt-4 text-sm leading-7 text-slate-600 sm:text-base">
+                Découvrez les écrans de l’application et choisissez une étape de votre parcours de révision.
+              </p>
 
-          <ScrollReveal direction="up" className="text-center space-y-4 max-w-3xl mx-auto">
-            <span className="text-xs font-bold text-brand-blue uppercase tracking-widest">Des matières à explorer</span>
-            <h2 className="text-3xl font-extrabold text-slate-900 sm:text-4xl tracking-tight">
-              Les grandes branches du droit
-            </h2>
-            <p className="text-slate-600 leading-relaxed">
-              Retrouvez des ressources organisées par matière et approfondissez les notions à votre rythme.
-            </p>
-          </ScrollReveal>
-
-          {/* Domaines juridiques */}
-          <div className="grid gap-8 md:grid-cols-3">
-            {[
-              {
-                label: "Droit civil",
-                desc: "Personnes, famille, contrats et responsabilité civile.",
-                img: "/images/students/study-community.jpg",
-                imageAlt: "Étudiants qui révisent ensemble à la bibliothèque",
-                badgeColor: "bg-brand-mist/70 text-brand-navy border-brand-mist",
-                delay: 0
-              },
-              {
-                label: "Droit pénal",
-                desc: "Infractions, responsabilités et principes de procédure pénale.",
-                img: "/images/students/study-collaboration.jpg",
-                imageAlt: "Étudiants qui collaborent autour de leurs cours",
-                badgeColor: "bg-brand-blue/10 text-brand-blue border-brand-blue/20",
-                delay: 100
-              },
-              {
-                label: "Droit public",
-                desc: "Institutions, droit constitutionnel et fonctionnement de l'administration.",
-                img: "/images/students/study-session.jpg",
-                imageAlt: "Étudiants réunis sur le campus",
-                badgeColor: "bg-brand-teal/10 text-brand-teal border-brand-teal/20",
-                delay: 200
-              }
-            ].map((fil, idx) => (
-              <ScrollReveal
-                key={idx}
-                delay={fil.delay}
-                direction="up"
-                className="rounded-3xl border border-slate-100 bg-white p-6 shadow-sm hover:shadow-xl hover:border-brand-blue/40 transition-all duration-300 flex flex-col justify-between"
-              >
-                <div className="space-y-4">
-                  <div className="flex items-center gap-3">
-                    <span className={`flex h-8 w-8 items-center justify-center rounded-xl text-xs font-black border ${fil.badgeColor}`}>
-                      {idx + 1}
+              <div className="mt-8 space-y-2">
+                {mobileScreens.map((screen, index) => (
+                  <button
+                    key={screen.src}
+                    type="button"
+                    onClick={() => setActiveScreenIndex(index)}
+                    aria-pressed={activeScreenIndex === index}
+                    className={`group flex w-full items-center gap-4 rounded-2xl border p-4 text-left transition duration-300 ${
+                      activeScreenIndex === index
+                        ? 'border-brand-navy/15 bg-[#f5f6fa] shadow-sm'
+                        : 'border-transparent bg-transparent hover:border-slate-200 hover:bg-slate-50'
+                    }`}
+                  >
+                    <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-xs font-black transition ${
+                      activeScreenIndex === index ? 'bg-brand-gold text-brand-navy' : 'bg-slate-100 text-slate-500 group-hover:bg-white'
+                    }`}>
+                      0{index + 1}
                     </span>
-                    <h3 className="text-sm font-extrabold text-slate-900">{fil.label}</h3>
-                  </div>
-                  <p className="text-xs text-slate-500 leading-relaxed min-h-[48px]">{fil.desc}</p>
-                </div>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-sm font-extrabold text-brand-navy">{screen.label}</span>
+                      <span className="mt-1 block text-xs leading-5 text-slate-500 sm:text-sm">{screen.description}</span>
+                    </span>
+                    {activeScreenIndex === index && <ArrowIcon className="h-4 w-4 shrink-0 text-brand-navy" />}
+                  </button>
+                ))}
+              </div>
+            </ScrollReveal>
 
-                {/* Illustration Jurika */}
-                <div className="mt-6 rounded-2xl overflow-hidden border border-slate-100 bg-slate-50 aspect-13/10 shadow-inner">
-                  <img
-                    src={fil.img}
-                    alt={fil.imageAlt}
-                    className="w-full h-full object-cover transform hover:scale-103 transition duration-500"
-                    loading="lazy"
-                    decoding="async"
+            <ScrollReveal className="relative flex min-h-[510px] items-center justify-center rounded-[2rem] bg-[#f4f5f9] px-5 py-10 sm:min-h-[620px] sm:rounded-[2.5rem]" direction="left">
+              <div aria-hidden="true" className="absolute left-1/2 top-1/2 h-[370px] w-[370px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#e4e8f0] sm:h-[470px] sm:w-[470px]" />
+              <div className="relative z-10 w-[205px] overflow-hidden rounded-[38px] border-[8px] border-brand-navy bg-brand-navy p-1 shadow-[0_28px_70px_rgba(3,20,77,.2)] sm:w-[246px] sm:rounded-[46px] sm:border-[9px]">
+                <img
+                  key={activeScreen.src}
+                  src={activeScreen.src}
+                  alt={activeScreen.alt}
+                  className="jurika-screen-enter aspect-[9/18.8] w-full rounded-[29px] object-cover object-top sm:rounded-[36px]"
+                />
+              </div>
+              <div className="absolute bottom-8 left-4 rounded-2xl border border-white bg-white px-4 py-3 shadow-md sm:bottom-14 sm:left-8">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Votre espace</p>
+                <p className="mt-1 text-sm font-extrabold text-brand-navy">{activeScreen.label}</p>
+              </div>
+              <div className="absolute right-4 top-8 flex gap-2 sm:right-8 sm:top-12">
+                {mobileScreens.map((screen, index) => (
+                  <button
+                    key={screen.src}
+                    type="button"
+                    onClick={() => setActiveScreenIndex(index)}
+                    aria-label={`Afficher l’écran : ${screen.label}`}
+                    aria-pressed={activeScreenIndex === index}
+                    className={`h-2 rounded-full transition-all ${
+                      activeScreenIndex === index ? 'w-7 bg-brand-gold' : 'w-2 bg-slate-300 hover:bg-slate-500'
+                    }`}
                   />
-                </div>
-              </ScrollReveal>
-            ))}
+                ))}
+              </div>
+            </ScrollReveal>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Nouvelle grande section dédiée à la couverture des programmes */}
-      <section id="progression" className="relative z-10 py-24 bg-slate-50/70 border-b border-slate-100">
-        <div className="mx-auto max-w-7xl px-6 space-y-16">
+        <section id="ambition" className="scroll-mt-24 py-20 sm:py-28">
+          <div className="mx-auto grid max-w-7xl items-center gap-12 px-5 sm:px-8 lg:grid-cols-2 lg:gap-20">
+            <ScrollReveal className="relative" direction="right">
+              <div className="relative overflow-hidden rounded-[2rem] bg-[#e8ebf3] shadow-[0_24px_60px_rgba(3,20,77,.12)]">
+                <img
+                  src="/images/students/graduates-nigeria.jpg"
+                  alt="Trois diplômées nigérianes en toge et toque célèbrent leur parcours"
+                  className="aspect-[4/3] w-full object-cover object-[50%_38%]"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
+              <div className="absolute -right-1 top-5 w-[42%] overflow-hidden rounded-2xl border-4 border-white bg-white shadow-xl sm:right-2 sm:top-8 sm:rounded-3xl sm:border-[6px]">
+                <img
+                  src="/images/students/graduates-ghana.jpg"
+                  alt="Des diplômés ghanéens lancent leurs toques lors d’une célébration"
+                  className="aspect-[1.45/1] w-full object-cover object-center"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
+              <div className="absolute -bottom-5 right-4 rounded-2xl border border-slate-100 bg-white px-5 py-4 shadow-lg sm:right-8">
+                <p className="text-xs font-bold text-slate-500">Chaque étape compte</p>
+                <p className="mt-1 text-sm font-extrabold text-brand-navy">Apprendre. Comprendre. Réussir.</p>
+              </div>
+            </ScrollReveal>
 
-          <ScrollReveal direction="up" className="text-center space-y-4 max-w-3xl mx-auto">
-            <span className="text-xs font-bold text-brand-blue uppercase tracking-widest">Matières proposées</span>
-            <h2 className="text-3xl font-extrabold text-slate-900 sm:text-4xl tracking-tight">
-              Les matières de droit
-            </h2>
-            <p className="text-slate-600 leading-relaxed">
-              Les contenus de chaque matière seront publiés au fur et à mesure de leur préparation.
-            </p>
-          </ScrollReveal>
-
-          {/* Cartes statistiques grand format */}
-          <div className="grid gap-8 md:grid-cols-3">
-            {[
-              {
-                level: "Droit civil",
-                status: "À préparer",
-                statusColor: "bg-brand-gold/10 text-brand-navy border-brand-gold/30",
-                details: [
-                  "Cours et notions à ajouter",
-                  "Quiz à préparer",
-                  "Fiches de révision à compléter",
-                  "Contenus publiés après validation"
-                ],
-                delay: 0
-              },
-              {
-                level: "Droit pénal",
-                status: "À préparer",
-                statusColor: "bg-brand-gold/10 text-brand-navy border-brand-gold/30",
-                details: [
-                  "Cours et notions à ajouter",
-                  "Quiz à préparer",
-                  "Fiches de révision à compléter",
-                  "Contenus publiés après validation"
-                ],
-                delay: 100
-              },
-              {
-                level: "Droit public",
-                status: "À préparer",
-                statusColor: "bg-brand-gold/10 text-brand-navy border-brand-gold/30",
-                details: [
-                  "Cours et notions à ajouter",
-                  "Quiz à préparer",
-                  "Fiches de révision à compléter",
-                  "Contenus publiés après validation"
-                ],
-                delay: 200
-              }
-            ].map((stat, idx) => (
-              <ScrollReveal
-                key={idx}
-                delay={stat.delay}
-                direction="up"
-                className="rounded-3xl border border-slate-100 bg-white p-8 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between space-y-8"
-              >
-                <div className="space-y-6">
-                  <div className="flex items-center justify-between">
-                    <h3 className="text-base font-bold text-slate-800">{stat.level}</h3>
-                    <span className={`rounded-full border px-2.5 py-0.5 text-[10px] font-bold ${stat.statusColor}`}>
-                      {stat.status}
-                    </span>
+            <ScrollReveal className="pt-4 lg:pt-0" direction="left">
+              <p className="text-xs font-extrabold uppercase tracking-[.18em] text-brand-blue">Le droit ouvre des chemins</p>
+              <h2 className="mt-4 text-3xl font-black leading-tight tracking-tight text-brand-navy sm:text-4xl">
+                À chaque ambition, le bon rythme pour apprendre.
+              </h2>
+              <p className="mt-5 text-sm leading-7 text-slate-600 sm:text-base">
+                La réussite se construit dans la durée. Jurika est conçue pour accompagner les étudiants en droit dans leurs révisions, avec des repères simples et des outils accessibles.
+              </p>
+              <div className="mt-7 space-y-4">
+                {[
+                  'Révisez quand vous en avez besoin.',
+                  'Retrouvez cours, quiz et résultats au même endroit.',
+                  'Avancez étape par étape, sans perdre votre fil.',
+                ].map((point) => (
+                  <div key={point} className="flex items-start gap-3 text-sm font-semibold text-slate-700">
+                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#fff3d4] text-[11px] font-black text-brand-navy">✓</span>
+                    {point}
                   </div>
-
-                  {/* Détail du contenu */}
-                  <div className="border-t border-slate-50 pt-6">
-                    <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-4">Contenu prévu</h4>
-                    <ul className="space-y-3">
-                      {stat.details.map((detail, dIdx) => (
-                        <li key={dIdx} className="flex items-start gap-2.5 text-xs text-slate-600">
-                          <svg className="h-4 w-4 text-brand-teal shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-                            <polyline points="20 6 9 17 4 12" />
-                          </svg>
-                          <span>{detail}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </div>
-              </ScrollReveal>
-            ))}
+                ))}
+              </div>
+              <a href="#download" className="mt-9 inline-flex items-center gap-2 text-sm font-extrabold text-brand-navy transition hover:text-brand-blue">
+                En savoir plus sur Jurika <ArrowIcon className="h-4 w-4" />
+              </a>
+            </ScrollReveal>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Revision tools */}
-      <section id="revision-tools" className="relative z-10 py-24 bg-white border-b border-slate-100">
-        <div className="mx-auto max-w-7xl px-6 space-y-16">
-          <ScrollReveal direction="up" className="text-center space-y-4 max-w-3xl mx-auto">
-            <span className="text-xs font-bold text-brand-blue uppercase tracking-widest">Fonctionnalités</span>
-            <h2 className="text-3xl font-extrabold text-slate-900 sm:text-4xl tracking-tight">
-              Des outils pour vos révisions
-            </h2>
-            <p className="text-slate-600 leading-relaxed">
-              Des outils pour organiser et accompagner vos révisions juridiques.
-            </p>
-          </ScrollReveal>
-
-          <div className="grid gap-8 md:grid-cols-3">
-            {[
-              {
-                title: "Fiches de cours",
-                description: "Retrouvez les notions juridiques essentielles organisées par matière.",
-                delay: 0
-              },
-              {
-                title: "Quiz",
-                description: "Entraînez-vous pour vérifier votre compréhension des cours.",
-                delay: 100
-              },
-              {
-                title: "Progression",
-                description: "Suivez vos résultats et repérez les matières à approfondir.",
-                delay: 200
-              }
-            ].map((tool, idx) => (
-              <ScrollReveal
-                key={idx}
-                delay={tool.delay}
-                direction="up"
-                className="rounded-3xl border border-slate-100 bg-slate-50/40 p-8 shadow-xs hover:shadow-lg hover:border-brand-blue/40 transition-all duration-300"
-              >
-                <div className="flex items-center gap-4">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-mist/60 text-brand-navy font-extrabold text-sm border border-brand-mist">
-                    {idx + 1}
-                  </div>
-                  <div className="space-y-2">
-                    <h3 className="text-sm font-bold text-slate-900">{tool.title}</h3>
-                    <p className="text-sm text-slate-600 leading-relaxed">{tool.description}</p>
-                  </div>
-                </div>
-              </ScrollReveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Application availability */}
-      <section id="download" className="relative z-10 bg-brand-navy py-20 text-white">
-        <div className="mx-auto max-w-4xl px-6 text-center space-y-8">
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-white p-1.5 shadow-md ring-1 ring-brand-gold/60">
-            <img src={logoJurika} alt="Logo" className="h-full w-full object-contain rounded-xl" />
-          </div>
-          <p className="text-sm font-bold uppercase tracking-[0.2em] text-brand-gold">Apprends. Comprends. Réussis.</p>
-          <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl">
-            Faites grandir votre réussite en droit.
-          </h2>
-          <p className="text-base text-white/75 max-w-xl mx-auto">
-            Jurika réunit les outils essentiels pour apprendre et réviser le droit avec confiance.
-          </p>
-
-          <div className="flex flex-col items-center gap-4">
-            <button disabled className="inline-flex cursor-not-allowed items-center justify-center rounded-2xl bg-brand-gold px-10 py-5 text-base font-bold text-brand-navy opacity-90">Application mobile bientôt disponible</button>
-            <p className="text-xs text-white/55">Le lancement sera annoncé ici.</p>
-          </div>
-        </div>
-      </section>
-
-      {/* Footer */}
-      <footer className="relative z-10 border-t border-brand-mist bg-white py-12 text-slate-500 text-sm">
-        <div className="mx-auto max-w-7xl px-6 flex flex-col md:flex-row items-center justify-between gap-6">
-          <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-white p-0.5 border border-brand-mist">
-              <img src={logoJurika} alt="Jurika Logo" className="h-full w-full object-contain rounded-md" />
-            </div>
-            <div>
-              <span className="font-extrabold text-slate-900">Jurika</span>
-              <p className="text-[10px] font-medium text-slate-500">Apprends. Comprends. Réussis.</p>
+        <section id="matieres" className="border-y border-slate-200/80 bg-white py-20 sm:py-24">
+          <div className="mx-auto max-w-7xl px-5 sm:px-8">
+            <ScrollReveal className="mx-auto max-w-2xl text-center">
+              <p className="text-xs font-extrabold uppercase tracking-[.18em] text-brand-blue">Un univers à explorer</p>
+              <h2 className="mt-4 text-3xl font-black tracking-tight text-brand-navy sm:text-4xl">Les grandes branches du droit</h2>
+              <p className="mt-4 text-sm leading-7 text-slate-600 sm:text-base">
+                Un espace organisé pour retrouver les principales matières et approfondir les notions au fil de votre parcours.
+              </p>
+            </ScrollReveal>
+            <div className="mt-10 grid gap-4 md:grid-cols-3">
+              {[
+                ['01', 'Droit civil', 'Personnes, famille, contrats et responsabilité.'],
+                ['02', 'Droit pénal', 'Infractions, responsabilités et procédure pénale.'],
+                ['03', 'Droit public', 'Institutions, droit constitutionnel et administration.'],
+              ].map(([number, title, description], index) => (
+                <ScrollReveal key={number} delay={index * 80}>
+                  <article className="flex h-full min-h-[170px] flex-col justify-between rounded-[1.5rem] border border-slate-200 bg-[#fbfbfd] p-6 transition hover:border-brand-navy/20 hover:bg-white hover:shadow-lg">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-black tracking-widest text-brand-gold">{number}</span>
+                      <span className="h-2 w-2 rounded-full bg-brand-teal" />
+                    </div>
+                    <div className="mt-8">
+                      <h3 className="text-lg font-extrabold text-brand-navy">{title}</h3>
+                      <p className="mt-2 text-sm leading-6 text-slate-600">{description}</p>
+                    </div>
+                  </article>
+                </ScrollReveal>
+              ))}
             </div>
           </div>
+        </section>
 
-          <div className="flex gap-6">
-            <button
-              onClick={() => onNavigate('/politique-confidentialite')}
-              className="hover:text-brand-blue transition duration-300 cursor-pointer bg-transparent border-none p-0 text-slate-500 font-semibold"
-            >
-              Politique de Confidentialité
+        <section id="download" className="scroll-mt-24 bg-brand-navy px-5 py-20 text-white sm:px-8 sm:py-24">
+          <ScrollReveal className="mx-auto max-w-4xl text-center">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-white p-1.5 shadow-sm">
+              <img src={logoJurika} alt="" className="h-full w-full object-contain" />
+            </div>
+            <p className="mt-6 text-xs font-extrabold uppercase tracking-[.2em] text-brand-gold">Apprends. Comprends. Réussis.</p>
+            <h2 className="mt-4 text-3xl font-black tracking-tight sm:text-4xl">Prêt à avancer dans vos études de droit&nbsp;?</h2>
+            <p className="mx-auto mt-4 max-w-xl text-sm leading-7 text-white/75 sm:text-base">
+              Jurika réunit des outils de révision conçus pour vous aider à apprendre avec méthode et confiance.
+            </p>
+            <div className="mt-8 inline-flex cursor-default items-center gap-3 rounded-2xl bg-brand-gold px-6 py-4 text-sm font-extrabold text-brand-navy shadow-sm">
+              <span className="h-2 w-2 rounded-full bg-brand-navy/70" />
+              Application mobile bientôt disponible
+            </div>
+          </ScrollReveal>
+        </section>
+      </main>
+
+      <footer className="border-t border-slate-200 bg-white py-9 text-sm text-slate-500">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-6 px-5 sm:px-8 md:flex-row">
+          <a href="#" className="flex items-center gap-3" aria-label="Jurika, retour à l’accueil">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-100 bg-white p-1">
+              <img src={logoJurika} alt="" className="h-full w-full object-contain" />
+            </span>
+            <span>
+              <span className="block font-extrabold text-brand-navy">Jurika</span>
+              <span className="block text-[10px] font-medium text-slate-500">Apprends. Comprends. Réussis.</span>
+            </span>
+          </a>
+          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-3 text-xs font-semibold">
+            <button onClick={() => onNavigate('/politique-confidentialite')} className="transition hover:text-brand-navy">
+              Politique de confidentialité
             </button>
-            <span className="text-slate-300">|</span>
-            <button
-              onClick={() => onNavigate('/guide-usage')}
-              className="hover:text-brand-blue transition duration-300 cursor-pointer bg-transparent border-none p-0 text-slate-500 font-semibold"
-            >
-              Guide d'usage
+            <button onClick={() => onNavigate('/guide-usage')} className="transition hover:text-brand-navy">
+              Guide d’utilisation
             </button>
-            <span className="text-slate-300">|</span>
-            <span>Support: Support Jurika</span>
+            <span>Support Jurika</span>
           </div>
-
-          <p>© {new Date().getFullYear()} Jurika. Tous droits réservés.</p>
+          <p className="text-xs">© {new Date().getFullYear()} Jurika. Tous droits réservés.</p>
         </div>
       </footer>
     </div>

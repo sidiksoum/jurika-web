@@ -57,7 +57,7 @@ export function DashboardPage({ onLogout }: DashboardPageProps) {
   }
 
   return (
-    <div className="h-screen w-screen p-4 lg:p-6 overflow-hidden bg-slate-100/50 relative">
+    <div className="relative h-screen w-screen overflow-hidden bg-brand-mist/35 p-4 lg:p-6">
       
       {/* Styles injectés pour l'animation du menu tiroir sur mobile */}
       <style>{`
@@ -75,24 +75,24 @@ export function DashboardPage({ onLogout }: DashboardPageProps) {
         <>
           {/* Overlay flou d'arrière-plan */}
           <div 
-            className="fixed inset-0 z-40 bg-slate-950/60 backdrop-blur-xs lg:hidden"
+            className="fixed inset-0 z-40 bg-brand-navy/20 backdrop-blur-sm lg:hidden"
             onClick={() => setIsMobileMenuOpen(false)}
           />
           {/* Menu Drawer */}
-          <aside className="fixed inset-y-0 left-0 z-50 w-72 bg-slate-950 px-5 py-6 flex flex-col h-full overflow-hidden shadow-2xl animate-slideRight lg:hidden">
+          <aside className="fixed inset-y-0 left-0 z-50 flex h-full w-72 flex-col overflow-hidden border-r border-slate-200 bg-white px-5 py-6 shadow-xl animate-slideRight lg:hidden">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white p-1 shadow-md">
                   <img src={logoJurika} alt="Jurika" className="h-full w-full object-contain rounded-lg" />
                 </div>
                 <div>
-                  <div className="text-sm font-semibold text-white">Jurika</div>
-                  <div className="text-xs text-slate-400">Admin Panel</div>
+                  <div className="text-sm font-semibold text-brand-navy">Jurika</div>
+                  <div className="text-xs text-slate-500">Admin Panel</div>
                 </div>
               </div>
               <button 
                 onClick={() => setIsMobileMenuOpen(false)}
-                className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 text-slate-400 hover:text-white transition cursor-pointer"
+                className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition hover:bg-slate-50 hover:text-brand-navy cursor-pointer"
               >
                 <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
               </button>
@@ -110,23 +110,23 @@ export function DashboardPage({ onLogout }: DashboardPageProps) {
                     }} 
                     className={`flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-sm font-semibold transition cursor-pointer ${
                       active 
-                        ? 'bg-white text-slate-900 shadow-lg' 
-                        : 'text-slate-305 hover:bg-white/5 hover:text-white'
+                        ? 'bg-brand-navy text-white shadow-sm'
+                        : 'text-slate-600 hover:bg-brand-mist/50 hover:text-brand-navy'
                     }`}
                   >
-                    <span className={`h-5 w-5 ${active ? 'text-sky-600' : 'text-slate-450'}`}>{iconMap[item.key]}</span>
+                    <span className={`h-5 w-5 ${active ? 'text-brand-gold' : 'text-slate-400'}`}>{iconMap[item.key]}</span>
                     {item.label}
                   </button>
                 )
               })}
             </nav>
 
-            <div className="mt-auto rounded-3xl border border-white/10 bg-white/5 p-4 shrink-0">
+            <div className="mt-auto shrink-0 rounded-3xl border border-slate-200 bg-slate-50 p-4">
               <div className="flex items-center gap-3">
-                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/10 text-white">AD</div>
+                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-brand-navy text-sm font-bold text-white">AD</div>
                 <div>
-                  <div className="text-sm font-semibold text-white">Admin DS</div>
-                  <div className="text-xs text-slate-400">Super admin</div>
+                  <div className="text-sm font-semibold text-slate-800">Admin DS</div>
+                  <div className="text-xs text-slate-500">Super admin</div>
                 </div>
               </div>
             </div>
@@ -135,17 +135,17 @@ export function DashboardPage({ onLogout }: DashboardPageProps) {
       )}
 
       {/* Conteneur Principal */}
-      <div className="mx-auto flex h-full max-h-[calc(100vh-3rem)] max-w-7xl overflow-hidden rounded-[32px] border border-slate-200 bg-white shadow-[0_25px_80px_-50px_rgba(15,23,42,0.6)]">
+      <div className="mx-auto flex h-full max-h-[calc(100vh-3rem)] max-w-7xl overflow-hidden rounded-[32px] border border-slate-200 bg-white shadow-[0_18px_50px_-40px_rgba(3,20,77,0.28)]">
         
         {/* Barre latérale gauche fixe (bureau uniquement) */}
-        <aside className="hidden w-72 shrink-0 border-r border-slate-200 bg-slate-950 px-5 py-6 lg:flex lg:flex-col h-full overflow-hidden">
+        <aside className="hidden h-full w-72 shrink-0 flex-col overflow-hidden border-r border-slate-200 bg-white px-5 py-6 lg:flex">
            <div className="flex items-center gap-3 px-3">
                 <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white p-1 shadow-md">
                     <img src={logoJurika} alt="Jurika" className="h-full w-full object-contain rounded-xl" />
                 </div>
                 <div>
-                    <div className="text-sm font-semibold text-white">Jurika</div>
-                    <div className="text-xs text-slate-400">Admin Panel</div>
+                    <div className="text-sm font-semibold text-brand-navy">Jurika</div>
+                    <div className="text-xs text-slate-500">Admin Panel</div>
                 </div>
            </div>
 
@@ -153,27 +153,27 @@ export function DashboardPage({ onLogout }: DashboardPageProps) {
             {menuItems.map((item) => {
               const active = activeMenu === item.key
               return (
-                <button key={item.key} onClick={() => setActiveMenu(item.key)} className={`flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-sm font-semibold transition cursor-pointer ${active ? 'bg-white text-slate-900 shadow-lg' : 'text-slate-300 hover:bg-white/5 hover:text-white'}`}>
-                  <span className={`h-5 w-5 ${active ? 'text-sky-600' : 'text-slate-400'}`}>{iconMap[item.key]}</span>
+                <button key={item.key} onClick={() => setActiveMenu(item.key)} className={`flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-sm font-semibold transition cursor-pointer ${active ? 'bg-brand-navy text-white shadow-sm' : 'text-slate-600 hover:bg-brand-mist/50 hover:text-brand-navy'}`}>
+                  <span className={`h-5 w-5 ${active ? 'text-brand-gold' : 'text-slate-400'}`}>{iconMap[item.key]}</span>
                   {item.label}
                 </button>
               )
             })}
           </nav>
 
-          <div className="mt-auto rounded-3xl border border-white/10 bg-white/5 p-4 shrink-0">
+          <div className="mt-auto shrink-0 rounded-3xl border border-slate-200 bg-slate-50 p-4">
             <div className="flex items-center gap-3">
-              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/10 text-white">AD</div>
+              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-brand-navy text-sm font-bold text-white">AD</div>
               <div>
-                <div className="text-sm font-semibold text-white">Admin DS</div>
-                <div className="text-xs text-slate-400">Super admin</div>
+                <div className="text-sm font-semibold text-slate-800">Admin DS</div>
+                <div className="text-xs text-slate-500">Super admin</div>
               </div>
             </div>
           </div>
         </aside>
 
         {/* Conteneur de droite */}
-        <main className="flex-1 flex flex-col h-full bg-slate-50/70 overflow-hidden">
+        <main className="flex h-full flex-1 flex-col overflow-hidden bg-slate-50">
           
           {/* En-tête fixe en haut à droite */}
           <div className="sticky top-0 z-20 border-b border-slate-200 bg-white px-4 py-4 sm:px-6 shrink-0">
