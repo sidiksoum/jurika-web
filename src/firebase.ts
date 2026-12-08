@@ -1,4 +1,4 @@
-import { initializeApp } from 'firebase/app'
+import { getApps, initializeApp } from 'firebase/app'
 import { getAuth } from 'firebase/auth'
 import { getFirestore } from 'firebase/firestore'
 
@@ -15,7 +15,9 @@ if (!firebaseConfig.apiKey || !firebaseConfig.authDomain || !firebaseConfig.proj
   throw new Error('Missing Firebase configuration. Verify the VITE_FIREBASE_* variables in the environment file.')
 }
 
-const app = initializeApp(firebaseConfig)
+const app =
+  getApps().find((existingApp) => existingApp.name === '[DEFAULT]') ??
+  initializeApp(firebaseConfig)
 
 export const auth = getAuth(app)
 export const db = getFirestore(app)
