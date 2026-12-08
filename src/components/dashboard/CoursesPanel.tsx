@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import type { CourseItem, CourseVideo } from '../../types'
 import { 
   getCoursesFromFirestore, 
   addCourse, 
@@ -10,6 +11,156 @@ import {
   type AcademicYear,
   type FiliereItem
 } from '../../services/firebaseService'
+
+type CourseDraft = Omit<CourseItem, 'id' | 'videos'> & { videos: CourseVideo[] }
+
+const createEmptyVideos = (): CourseVideo[] =>
+  Array.from({ length: 5 }, () => ({ title: '', youtubeUrl: '', duration: '' }))
+
+const createInitialDraft = (): CourseDraft => ({
+  title: '',
+  category: '',
+  filiere: '',
+  summary: '',
+  driveLink: '',
+  premiumOnly: false,
+  videos: createEmptyVideos()
+})
+
+function normalizeVideoDrafts(videos?: CourseVideo[]): CourseVideo[] {
+  const slots = createEmptyVideos()
+  videos?.slice(0, slots.length).forEach((video, index) => {
+    slots[index] = {
+      title: video.title || '',
+      youtubeUrl: video.youtubeUrl || '',
+      duration: video.duration || ''
+    }
+  })
+  return slots
+}
+
+function isValidYoutubeUrl(value: string): boolean {
+  try {
+    const url = new URL(value)
+    if (url.protocol !== 'https:' && url.protocol !== 'http:') return false
+
+    const hostname = url.hostname.toLowerCase().replace(/^www\./, '')
+    let videoId = ''
+    if (hostname === 'youtu.be') {
+      videoId = url.pathname.split('/').filter(Boolean)[0] || ''
+    } else if (['youtube.com', 'm.youtube.com', 'music.youtube.com'].includes(hostname)) {
+      if (url.pathname === '/watch') {
+        videoId = url.searchParams.get('v') || ''
+      } else {
+        const [type, id, ...extraSegments] = url.pathname.split('/').filter(Boolean)
+        if (['embed', 'shorts', 'live'].includes(type) && !extraSegments.length) {
+          videoId = id || ''
+        }
+      }
+    } else {
+      return false
+    }
+
+    return /^[A-Za-z0-9_-]{11}$/.test(videoId)
+  } catch {
+    return false
+  }
+}
+
+function isValidVideoDuration(value: string): boolean {
+  return /^\d{1,3}:[0-5]\d$/.test(value) || /^\d{1,2}:[0-5]\d:[0-5]\d$/.test(value)
+}
+
+function validateVideos(videos: CourseVideo[]): { videos: CourseVideo[] } | { error: string } {
+  const completeVideos: CourseVideo[] = []
+
+  for (const [index, video] of videos.entries()) {
+    const title = video.title.trim()
+    const youtubeUrl = video.youtubeUrl.trim()
+    const duration = video.duration.trim()
+    if (!title && !youtubeUrl && !duration) continue
+
+    if (!title || !youtubeUrl || !duration) {
+      return { error: `Complétez le titre, le lien et la durée de la vidéo ${index + 1}.` }
+    }
+    if (!isValidYoutubeUrl(youtubeUrl)) {
+      return { error: `Le lien de la vidéo ${index + 1} doit être une URL YouTube valide.` }
+    }
+    if (!isValidVideoDuration(duration)) {
+      return { error: `La durée de la vidéo ${index + 1} doit être au format mm:ss ou hh:mm:ss.` }
+    }
+
+    completeVideos.push({ title, youtubeUrl, duration })
+  }
+
+  return { videos: completeVideos }
+}
+
+function CourseVideosFields({
+  videos,
+  onChange,
+  idPrefix
+}: {
+  videos: CourseVideo[]
+  onChange: (videos: CourseVideo[]) => void
+  idPrefix: string
+}) {
+  const updateVideo = (index: number, field: keyof CourseVideo, value: string) => {
+    onChange(videos.map((video, videoIndex) => (
+      videoIndex === index ? { ...video, [field]: value } : video
+    )))
+  }
+
+  return (
+    <fieldset className="md:col-span-2 rounded-2xl border border-slate-200 bg-slate-50/60 p-4 sm:p-5">
+      <legend className="px-1 text-sm font-semibold text-slate-800">Vidéos YouTube (facultatif, 5 maximum)</legend>
+      <p className="mb-4 text-xs leading-5 text-slate-500">
+        Renseignez le titre, le lien et la durée de chaque vidéo. Les durées acceptées sont mm:ss ou hh:mm:ss.
+      </p>
+      <div className="space-y-4">
+        {videos.map((video, index) => (
+          <div key={`${idPrefix}-${index}`} className="rounded-xl border border-slate-200 bg-white p-3 sm:p-4">
+            <p className="mb-3 text-xs font-bold uppercase tracking-wide text-slate-500">Vidéo {index + 1}</p>
+            <div className="grid gap-3 md:grid-cols-[1.1fr_1.7fr_.65fr]">
+              <div>
+                <label htmlFor={`${idPrefix}-${index}-title`} className="mb-1.5 block text-xs font-medium text-slate-600">Titre</label>
+                <input
+                  id={`${idPrefix}-${index}-title`}
+                  value={video.title}
+                  onChange={(event) => updateVideo(index, 'title', event.target.value)}
+                  className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-emerald-400"
+                  placeholder="Ex. Introduction au droit"
+                />
+              </div>
+              <div>
+                <label htmlFor={`${idPrefix}-${index}-url`} className="mb-1.5 block text-xs font-medium text-slate-600">Lien YouTube</label>
+                <input
+                  id={`${idPrefix}-${index}-url`}
+                  value={video.youtubeUrl}
+                  onChange={(event) => updateVideo(index, 'youtubeUrl', event.target.value)}
+                  className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-emerald-400"
+                  placeholder="https://youtu.be/..."
+                  inputMode="url"
+                />
+              </div>
+              <div>
+                <label htmlFor={`${idPrefix}-${index}-duration`} className="mb-1.5 block text-xs font-medium text-slate-600">Durée</label>
+                <input
+                  id={`${idPrefix}-${index}-duration`}
+                  value={video.duration}
+                  onChange={(event) => updateVideo(index, 'duration', event.target.value)}
+                  className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-emerald-400"
+                  placeholder="08:35"
+                  inputMode="numeric"
+                />
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </fieldset>
+  )
+}
 
 export function CoursesPanel() {
   // Liste des états pour les données Firestore
@@ -24,15 +175,7 @@ export function CoursesPanel() {
   const [flashMessage, setFlashMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
 
   // Modèles d'initialisation pour les drafts (brouillons)
-  const initialDraftState = { 
-    title: '', 
-    category: '', // Représente la Classe/Année académique
-    filiere: '', 
-    summary: '', 
-    driveLink: '', 
-    premiumOnly: false 
-  }
-  const [draft, setDraft] = useState(initialDraftState)
+  const [draft, setDraft] = useState<CourseDraft>(createInitialDraft)
   
   const [modalState, setModalState] = useState<{ type: 'edit' | 'delete'; item: FirestoreCourseItem | null }>({ 
     type: 'edit', 
@@ -62,12 +205,9 @@ export function CoursesPanel() {
 
       // Initialiser par défaut le formulaire d'ajout avec les premières valeurs dynamiques trouvées
       setDraft({
-        title: '',
+        ...createInitialDraft(),
         category: fetchedClasses[0]?.name || '',
-        filiere: fetchedFilieres[0]?.name || '',
-        summary: '',
-        driveLink: '',
-        premiumOnly: false
+        filiere: fetchedFilieres[0]?.name || ''
       })
     } catch (error) {
       console.error("Erreur lors de l'initialisation des données :", error)
@@ -82,7 +222,7 @@ export function CoursesPanel() {
   }, [])
 
   const openEdit = (course: FirestoreCourseItem) => {
-    setEditDraft({ ...course })
+    setEditDraft({ ...course, videos: normalizeVideoDrafts(course.videos) })
     setModalState({ type: 'edit', item: course })
   }
 
@@ -102,6 +242,12 @@ export function CoursesPanel() {
       return
     }
 
+    const videoValidation = validateVideos(draft.videos)
+    if ('error' in videoValidation) {
+      triggerFlash(videoValidation.error, 'error')
+      return
+    }
+
     try {
       const newCourse = {
         title: draft.title.trim(),
@@ -109,7 +255,8 @@ export function CoursesPanel() {
         filiere: draft.filiere,
         summary: draft.summary.trim(),
         driveLink: draft.driveLink.trim(),
-        premiumOnly: draft.premiumOnly
+        premiumOnly: draft.premiumOnly,
+        videos: videoValidation.videos
       }
 
       await addCourse(newCourse)
@@ -117,7 +264,7 @@ export function CoursesPanel() {
       setShowForm(false)
       // Réinitialiser le formulaire en préservant les sélecteurs par défaut
       setDraft({
-        ...initialDraftState,
+        ...createInitialDraft(),
         category: classes[0]?.name || '',
         filiere: filieres[0]?.name || ''
       })
@@ -132,6 +279,12 @@ export function CoursesPanel() {
   const handleSaveEdit = async () => {
     if (!editDraft || !modalState.item) return
 
+    const videoValidation = validateVideos(editDraft.videos || [])
+    if ('error' in videoValidation) {
+      triggerFlash(videoValidation.error, 'error')
+      return
+    }
+
     try {
       const updates = {
         title: editDraft.title.trim(),
@@ -139,7 +292,8 @@ export function CoursesPanel() {
         filiere: editDraft.filiere,
         summary: editDraft.summary.trim(),
         driveLink: editDraft.driveLink.trim(),
-        premiumOnly: editDraft.premiumOnly
+        premiumOnly: editDraft.premiumOnly,
+        videos: videoValidation.videos
       }
 
       await updateCourse(modalState.item.id, updates)
@@ -251,6 +405,11 @@ export function CoursesPanel() {
               <label className="mb-2 block text-sm font-medium text-slate-700">Résumé</label>
               <textarea value={draft.summary} onChange={(e) => setDraft((prev) => ({ ...prev, summary: e.target.value }))} className="w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none focus:border-emerald-400" rows={3} placeholder="Description complète du rôle ou des notions abordées..." />
             </div>
+            <CourseVideosFields
+              videos={draft.videos}
+              onChange={(videos) => setDraft((prev) => ({ ...prev, videos }))}
+              idPrefix="new-course-video"
+            />
             <div className="flex items-center gap-3 pt-2">
               <input id="premiumOnly" type="checkbox" checked={draft.premiumOnly} onChange={(e) => setDraft((prev) => ({ ...prev, premiumOnly: e.target.checked }))} className="h-5 w-5 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
               <label htmlFor="premiumOnly" className="text-sm font-medium text-slate-700">Restreindre aux utilisateurs Premium</label>
@@ -283,6 +442,11 @@ export function CoursesPanel() {
                   <span className={`rounded-full px-3 py-1 text-xs font-semibold ${course.premiumOnly ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-700'}`}>{course.premiumOnly ? 'Premium' : 'Public'}</span>
                 </div>
                 <p className="mt-3 text-sm text-slate-500 line-clamp-4">{course.summary}</p>
+                {!!course.videos?.length && (
+                  <p className="mt-3 text-xs font-semibold text-slate-500">
+                    {course.videos.length} vidéo{course.videos.length > 1 ? 's' : ''} YouTube
+                  </p>
+                )}
               </div>
               
               <div>
@@ -349,6 +513,11 @@ export function CoursesPanel() {
                     <label className="mb-2 block text-sm font-medium text-slate-700">Résumé</label>
                     <textarea value={editDraft?.summary ?? ''} onChange={(e) => setEditDraft((prev) => prev ? { ...prev, summary: e.target.value } : prev)} rows={4} className="w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none" />
                   </div>
+                  <CourseVideosFields
+                    videos={editDraft?.videos ?? createEmptyVideos()}
+                    onChange={(videos) => setEditDraft((prev) => prev ? { ...prev, videos } : prev)}
+                    idPrefix="edit-course-video"
+                  />
                   <div className="md:col-span-2 flex items-center justify-between rounded-2xl border border-slate-200 px-4 py-3">
                     <span className="text-sm font-medium text-slate-700">Accès restreint aux abonnés Premium</span>
                     <button onClick={() => setEditDraft((prev) => prev ? { ...prev, premiumOnly: !prev.premiumOnly } : prev)} className={`rounded-full px-4 py-1.5 text-xs font-semibold transition ${editDraft?.premiumOnly ? 'bg-amber-100 text-amber-700' : 'bg-slate-100 text-slate-500'}`}>

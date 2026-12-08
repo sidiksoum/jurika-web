@@ -1,5 +1,11 @@
 export type MenuKey = 'overview' | 'users' | 'classes' | 'filieres' | 'courses' | 'quiz' | 'settings'
 
+export interface CourseVideo {
+  title: string
+  youtubeUrl: string
+  duration: string
+}
+
 export interface CourseItem {
   id?: string
   title: string
@@ -8,6 +14,7 @@ export interface CourseItem {
   summary: string
   driveLink: string
   premiumOnly: boolean
+  videos?: CourseVideo[]
 }
 
 export interface QuizQuestion {

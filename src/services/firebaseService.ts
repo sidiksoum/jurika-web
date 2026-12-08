@@ -483,8 +483,19 @@ export async function getCoursesFromFirestore(): Promise<FirestoreCourseItem[]> 
       filiere: data.filiere || '',
       summary: data.summary || '',
       driveLink: data.driveLink || '',
-      premiumOnly: !!data.premiumOnly
-    } as FirestoreCourseItem
+      premiumOnly: !!data.premiumOnly,
+      videos: Array.isArray(data.videos)
+        ? data.videos
+            .filter((video: unknown): video is Record<string, unknown> => (
+              typeof video === 'object' && video !== null && !Array.isArray(video)
+            ))
+            .map((video) => ({
+              title: typeof video.title === 'string' ? video.title : '',
+              youtubeUrl: typeof video.youtubeUrl === 'string' ? video.youtubeUrl : '',
+              duration: typeof video.duration === 'string' ? video.duration : ''
+            }))
+        : []
+    }
   })
 }
 
